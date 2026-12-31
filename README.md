@@ -234,9 +234,9 @@ The decomp builds on its own too (`nix develop path:./nix`, then
   every frame. Six 100,000-frame sessions of seeded random play (2.9 billion
   instructions) matched throughout.
 - **The whole program.** `tcg2-lockstep --blocks 10` runs every one of the
-  52,090 translated entry points from 10 randomised register sets each, on the
-  kernel and on the interpreter. All 520,900 trials matched. The 0.2% of trials
-  where random registers made code switch its own ROM bank are set aside.
+  52,094 translated entry points from 10 randomised register sets each, on the
+  kernel and on the interpreter. Of 520,940 trials, 1,098 were set aside because
+  random registers made code switch its own ROM bank. All remaining trials matched.
 - **Against a real emulator.** `tcg2-libretro` runs the ROM in SameBoy or
   gambatte with the same input. In Japanese (`--language ja`), screens match
   SameBoy pixel for pixel: the

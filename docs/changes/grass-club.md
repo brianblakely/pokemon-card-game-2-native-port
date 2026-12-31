@@ -1,0 +1,1 @@
+- Fixed a crash when entering the Grass Club's upper room.

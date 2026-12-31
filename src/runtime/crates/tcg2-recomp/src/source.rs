@@ -137,7 +137,7 @@ fn strip_block_comments(text: &str) -> Vec<String> {
 }
 
 fn parse_line(raw: &str) -> Line<'_> {
-    let line = strip_comment(raw);
+    let line = strip_comment(raw).trim_start();
     let mut rest = line;
     let mut label = None;
     let starts_label = line.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_' || c == '.');
@@ -409,6 +409,18 @@ pub fn scan(files: &[(String, String)], macros: &HashMap<String, Word>) -> Scan 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn indented_callback_after_a_table_owns_its_local_labels() {
+        // The Grass Club's music callback is indented and reached only through the table.
+        let file = "Scripts:\n\tdw Preload\n\tdb $ff\n\tPreload:\n\tjr nz, .done\n.done\n\tret\n";
+        let files = [("map.asm".to_string(), file.to_string())];
+        let scan = scan(&files, &HashMap::new());
+        assert_eq!(scan.labels.get("Scripts"), Some(&Kind::Data));
+        assert_eq!(scan.labels.get("Preload"), Some(&Kind::Code));
+        assert_eq!(scan.labels.get("Preload.done"), Some(&Kind::Code));
+        assert!(scan.injected.is_empty());
+    }
 
     #[test]
     fn code_after_an_inline_script_gets_a_label() {
